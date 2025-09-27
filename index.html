@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FEED DESK</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js & GSAP (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root{
+      --bg1: #060818; --bg2: #071430;
+      --glass: rgba(255,255,255,0.04);
+      --muted: #9fb0d1; --card:#081026;
+      --accent1: #7c3aed; --accent2: #ec4899;
+      --success: #10b981;
+      --danger: #ef4444;
+      --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.12), transparent 5%),
+                  radial-gradient(900px 400px at 90% 80%, rgba(236,72,153,0.08), transparent 5%),
+                  linear-gradient(180deg,var(--bg1), var(--bg2));
+      color: #e8f0ff; -webkit-font-smoothing:antialiased;
+      -webkit-font-smoothing:antialiased;
+      padding:28px;
+    }
+    .wrap{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:1fr;gap:20px}
+    header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand {display:flex;align-items:center;gap:12px}
+    .logo {
+      width:60px;height:60px;border-radius:14px;
+      background: linear-gradient(135deg,var(--accent1),var(--accent2));
+      display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:18px;box-shadow:0 6px 30px rgba(124,58,237,0.18);
+    }
+    h1{margin:0;font-size:18px;letter-spacing:0.2px}
+    .tagline{font-size:13px;color:var(--muted)}
+    .hud{display:flex;gap:10px;align-items:center}
+    .chip{background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);font-size:13px}
+    .btn{padding:9px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    .btn.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 8px 30px rgba(124,58,237,0.18)}
+    .main-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;margin-top:8px}
+    /* sidebar */
+    .sidebar {background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px)}
+    .menu {display:flex;flex-direction:column;gap:8px}
+    .menu .mitem{padding:10px;border-radius:10px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .menu .mitem.active{background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(236,72,153,0.06));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)}
+    .panel {background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03);min-height:520px}
+    h2{margin:0 0 6px 0}
+    .muted{color:var(--muted);font-size:13px}
+    .section{margin-top:14px}
+    .field{margin-bottom:12px}
+    input[type="text"], input[type="email"], select, textarea {width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color: #e8f0ff}
+    textarea{min-height:84px;resize:vertical}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .progress-wrap{display:flex;align-items:center;gap:10px}
+    .progress{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,0.03);overflow:hidden}
+    .progress .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent1),var(--accent2));transition:width 600ms ease}
+    .card-compact{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    table th, table td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left;color:#dbeafe}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    /* AI summary card */
+    .aiCard{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(124,58,237,0.06), rgba(236,72,153,0.02));border:1px solid rgba(255,255,255,0.04)}
+    .aiTitle{font-weight:700;font-size:16px}
+    .typewriter{font-family:Inter, monospace;color: #f3f8ff;margin-top:8px}
+    /* toast */
+    .toast{position:fixed;right:20px;bottom:20px;min-width:220px;background:rgba(0,0,0,0.55);padding:12px;border-radius:10px;color:white;backdrop-filter: blur(6px);box-shadow:0 8px 30px rgba(0,0,0,0.5);display:flex;gap:8px;align-items:center}
+    .toast.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+    /* responsive */
+    @media (max-width:960px){
+      .main-grid{grid-template-columns:1fr; }
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>FEED DESK</h1>
+          <div class="tagline muted">AI Powered Feedback Desk</div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div id="roleChip" class="chip">Not signed in</div>
+        <button id="openLogin" class="btn ghost">Sign in</button>
+        <button id="clearBtn" class="btn ghost" title="Clear data">Clear</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <div class="muted">Hower Through</div>
+            <div style="font-weight:700">Pin down the thoughts here</div>
+          </div>
+          <div class="muted">v1.1</div>
+        </div>
+
+        <div class="menu" role="menu">
+          <div class="mitem active" data-view="home">Home <span class="muted">⌘</span></div>
+          <div class="mitem" data-view="feedback">Feedback Form</div>
+          <div class="mitem" data-view="employee">Employee Dashboard</div>
+          <div class="mitem" data-view="hr">HR Dashboard</div>
+          <div class="mitem" data-view="about">About</div>
+        </div>
+
+        <div class="section" style="margin-top:14px">
+          <div class="muted">Quick actions</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="demoBtn" class="btn ghost">Demo data</button>
+            <button id="exportBtn" class="btn ghost">Export CSV</button>
+          </div>
+          <div class="muted" style="margin-top:10px;font-size:13px">Accounts: hr@org | emp@org | manager@org</div>
+        </div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <main class="panel" id="mainPanel">
+        <!-- HOME -->
+        <section id="view-home">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+            <div>
+              <h2>Welcome to the 360° Feedback Prototype</h2>
+              <div class="muted">Modern visuals + interactive dashboards. Use sign-in to simulate roles and run a feedback cycle.</div>
+            </div>
+            <div class="controls">
+              <button id="launchCycle" class="btn primary">Launch Cycle</button>
+              <button id="openFeedback" class="btn ghost">Open Form</button>
+            </div>
+          </div>
+
+          <div class="section" style="margin-top:18px;display:grid;grid-template-columns:2fr 1fr;gap:18px">
+            <div>
+              <div class="card-compact">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div>
+                    <div class="muted">Active Cycle</div>
+                    <div style="font-weight:700" id="activeCycleName">No active cycle</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="muted">Responses</div>
+                    <div style="font-weight:700" id="homeResp">0</div>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px" class="progress-wrap">
+                  <div class="progress"><div id="homeProgress" class="bar" style="width:0%"></div></div>
+                  <div class="muted" id="homePct">0%</div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr ;gap:12px;margin-top:12px">
+                <div class="card-compact">
+                  <div class="muted">Participation Chart</div>
+                  <canvas id="participationChart" height="50"></canvas>
+                </div>
+                <div class="card-compact">
+                  <div class="muted">Avg Rating Distribution</div>
+                  <canvas id="ratingChart" height="50"></canvas>
+                </div>
+              </div>
+
+              <div class="card-compact section">
+                <h3 style="margin:0 0 8px 0">What’s new</h3>
+                <div class="muted">• Feedback • Analysis • Export CSV</div>
+              </div>
+            </div>
+
+            <aside>
+              <div class="aiCard">
+                <div class="aiTitle">AI Summary Preview</div>
+                <div class="muted" style="margin-top:6px">Typewriter-style reveal from submitted feedback</div>
+                <div class="typewriter" id="aiPreview">No feedback yet.</div>
+                <div style="margin-top:10px;display:flex;gap:8px">
+                  <button id="regenAI" class="btn ghost">Regenerate</button>
+                  <button id="copyAI" class="btn ghost">Copy summary</button>
+                </div>
+              </div>
+
+              <div class="card-compact section">
+                <div class="muted">Quick tips</div>
+                <div style="margin-top:8px" class="muted">Use anonymous mode to hide reviewer identity. Export CSV for offline sharing.</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- FEEDBACK FORM -->
+        <section id="view-feedback" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><h2>Feedback Form</h2><div class="muted">Complete the MVP questions</div></div>
+            <div class="muted">Signed in as: <span id="signedName">Guest</span></div>
+          </div>
+
+          <div class="section">
+            <div class="field">
+              <label class="muted">Target employee</label>
+              <input id="target" type="text" placeholder="sneha@org" />
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label class="muted">Collaboration (1-4)</label>
+                <select id="r1"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+              </div>
+              <div class="field">
+                <label class="muted">Communication (1-4)</label>
+                <select id="r2"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label class="muted">Problem-Solving (1-4)</label>
+                <select id="r3"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+              </div>
+              <div class="field">
+                <label class="muted">Accountability (1-4)</label>
+                <select id="r4"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="muted">Strengths (1-2 sentences)</label>
+              <textarea id="s_text" placeholder="e.g. Proactive in ownership"></textarea>
+            </div>
+            <div class="field">
+              <label class="muted">Areas of Improvement (1-2 sentences)</label>
+              <textarea id="i_text" placeholder="e.g. Improve attention to detail"></textarea>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center">
+              <label class="muted"><input id="isAnon" type="checkbox" style="margin-right:8px"> Submit anonymously</label>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button id="submitFeedback" class="btn primary">Submit feedback</button>
+              <button id="resetForm" class="btn ghost">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- EMPLOYEE -->
+        <section id="view-employee" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><h2>Employee Dashboard</h2><div class="muted">View consolidated AI summary & responses</div></div>
+            <div>
+              <label class="muted">Select employee</label>
+              <select id="empSelect"></select>
+            </div>
+          </div>
+
+          <div class="section" style="margin-top:12px;display:grid;grid-template-columns:1fr 360px;gap:14px">
+            <div>
+              <div class="card-compact">
+                <div style="display:flex;justify-content:space-between">
+                  <div>
+                    <div class="muted">AI Summary</div>
+                    <div style="font-weight:700" id="empTitle">—</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="muted">Avg rating</div>
+                    <div style="font-weight:700" id="empAvg">—</div>
+                  </div>
+                </div>
+                <div style="margin-top:10px" id="empAI" class="muted">—</div>
+              </div>
+
+              <div class="card-compact section">
+                <h3 style="margin:0 0 8px 0">Feedback history</h3>
+                <table id="empTable"><thead><tr><th>Reviewer</th><th>Avg</th><th>Strengths</th><th>Improvements</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card-compact">
+                <div class="muted">Participation</div>
+                <div style="margin-top:8px" class="progress-wrap">
+                  <div class="progress"><div id="empProgress" class="bar" style="width:0%"></div></div>
+                  <div class="muted" id="empPct">0%</div>
+                </div>
+                <div style="margin-top:10px">
+                  <button id="requestFeedback" class="btn ghost">Request feedback</button>
+                </div>
+              </div>
+
+              <div class="card-compact section">
+                <div class="muted">Summary</div>
+                <div style="margin-top:8px" class="muted">Welcome to the Feed Desk Summary.</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- HR -->
+        <section id="view-hr" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><h2>HR Dashboard</h2><div class="muted">Launch cycles, assign reviewers, export</div></div>
+            <div style="display:flex;gap:8px">
+              <button id="newCycle" class="btn primary">New cycle</button>
+              <button id="exportCycle" class="btn ghost">Export</button>
+            </div>
+          </div>
+
+          <div class="section" style="margin-top:12px;">
+            <div class="card-compact">
+              <div class="muted">Active cycle</div>
+              <div style="font-weight:700" id="hrName">No cycle</div>
+              <div style="margin-top:10px">
+                <label class="muted">Assign reviewers (comma separated)</label>
+                <input id="assignField" type="text" placeholder="manager@org, peer1@org" />
+                <div style="margin-top:8px;display:flex;gap:8px">
+                  <button id="assignBtn" class="btn primary">Assign</button>
+                  <button id="unassignBtn" class="btn ghost">Clear</button>
+                </div>
+              </div>
+              <div style="margin-top:10px" id="assignedList" class="muted">Assigned: —</div>
+            </div>
+
+            <div class="card-compact section">
+              <h3 style="margin:0 0 8px 0">All responses</h3>
+              <table id="allTable"><thead><tr><th>Target</th><th>Reviewer</th><th>Avg</th><th>Anon</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="view-about" style="display:none">
+          <h2>About / Help</h2>
+          <div class="muted">This platform provides a unique feedback control and secure Privacy .</div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hide"></div>
+
+  <script>
+    /*******************************************************
+     * Upgraded interactive prototype
+     * Uses: Chart.js, GSAP
+     * Single-file; stores data in localStorage under KEY
+     *******************************************************/
+    const KEY = 'brd360_up_v1';
+    const DEFAULT_USERS = [
+      {email:'hr@org', name:'HR Admin', role:'hr', pass:'hrpass'},
+      {email:'sneha@org', name:'Sneha Soniwal', role:'employee', pass:'emppass'},
+      {email:'manager@org', name:'Manager', role:'manager', pass:'manpass'}
+    ];
+
+    // DOM helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // init data
+    function load(){
+      const raw = localStorage.getItem(KEY);
+      if (!raw) {
+        const initial = { users: DEFAULT_USERS, cycles: [], responses: [] };
+        localStorage.setItem(KEY, JSON.stringify(initial));
+        return initial;
+      }
+      try { return JSON.parse(raw); } catch(e){ localStorage.removeItem(KEY); return load(); }
+    }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(app)); }
+    let app = load();
+    let session = { signed:false, user:null }; // runtime
+
+    // view switching
+    const menuItems = $$('.menu .mitem');
+    function show(view){
+      // activate menu
+      menuItems.forEach(m => m.classList.toggle('active', m.dataset.view===view));
+      // sections
+      ['home','feedback','employee','hr','about'].forEach(v => {
+        const node = $('#view-'+v);
+        if (node) node.style.display = (v===view) ? 'block' : 'none';
+      });
+      // animate panel
+      gsap.from('#mainPanel', {duration:0.55, opacity:0, y:8, ease:'power2.out'});
+    }
+    menuItems.forEach(m => m.addEventListener('click', ()=> show(m.dataset.view)));
+    // initial
+    show('home');
+
+    // toast utility
+    const toastEl = $('#toast');
+    function toast(msg, t=2600){
+      toastEl.textContent = msg; toastEl.classList.remove('hide');
+      gsap.fromTo(toastEl, {y:24, opacity:0}, {duration:0.4, y:0, opacity:1, ease:'expo.out'});
+      setTimeout(()=> {
+        gsap.to(toastEl, {duration:0.45, opacity:0, y:12, onComplete: ()=> toastEl.classList.add('hide')});
+      }, t);
+    }
+
+    // header buttons
+    $('#openLogin').addEventListener('click', ()=> {
+      // quick sign-in chooser (native prompt for simplicity)
+      const choice = prompt('Sign in as (hr / sneha / manager). Type email or role:','sneha@org');
+      if (!choice) return;
+      // resolve
+      const key = choice.toLowerCase();
+      let u = app.users.find(x => x.email === key || x.role === key || x.name.toLowerCase()===key);
+      if (!u) {
+        // create new user default
+        const email = key.includes('@') ? key : key+'@org';
+        u = { email, name: (email.split('@')[0] || 'Guest'), role: key.includes('hr')? 'hr' : (key.includes('manager')? 'manager' : 'employee'), pass:'pass' };
+        app.users.push(u); save();
+      }
+      session.signed=true; session.user=u;
+      $('#roleChip').textContent = `${u.name} — ${u.role}`;
+      $('#signedName').textContent = u.name;
+      toast('Signed in as '+u.name);
+      renderAll();
+    });
+
+    $('#clearBtn').addEventListener('click', ()=> {
+      if (!confirm('Clear all stored data (localStorage)?')) return;
+      localStorage.removeItem(KEY); app = load(); session={signed:false,user:null}; $('#roleChip').textContent='Not signed in'; renderAll(); toast('Cleared data');
+    });
+
+    // view shortcuts
+    $('#openFeedback').addEventListener('click', ()=> show('feedback'));
+
+    // launch cycle
+    $('#launchCycle').addEventListener('click', ()=> {
+      const name = 'Cycle — ' + (new Date()).toLocaleString();
+      const id = 'c_'+Math.random().toString(36).slice(2,8);
+      app.cycles.unshift({ id, name, started: new Date().toISOString(), assigned: [] });
+      save(); toast('Cycle launched'); renderHome(); renderHR(); renderEmployee();
+    });
+
+    // demo & export
+    $('#demoBtn').addEventListener('click', ()=> {
+      const cycle = { id:'c_demo', name:'Demo Cycle Sep 2025', started:new Date().toISOString(), assigned:['manager@org','peer1@org'] };
+      app.cycles = [cycle];
+      app.responses = [
+        {id:'r1', target:'sneha@org', reviewer:{name:'Manager', email:'manager@org'}, anon:false, q:{q1:4,q2:3,q3:4,q4:3}, strengths:'Proactive in ownership', improvements:'Pay attention to details', time:new Date().toISOString(), cycleId:cycle.id},
+        {id:'r2', target:'sneha@org', reviewer:null, anon:true, q:{q1:3,q2:3,q3:3,q4:3}, strengths:'Good communicator', improvements:'Delegate more', time:new Date().toISOString(), cycleId:cycle.id}
+      ];
+      // add peer user
+      if (!app.users.find(u=>u.email==='peer1@org')) app.users.push({email:'peer1@org', name:'Peer One', role:'manager', pass:'p'});
+      save(); toast('Demo data added'); renderAll();
+    });
+
+    $('#exportBtn').addEventListener('click', ()=> {
+      if (!app.responses.length) return toast('No responses');
+      const rows = app.responses.map(r => ({
+        id:r.id, target:r.target, reviewer: r.reviewer?.email || '', anon: r.anon?'Yes':'No', q1:r.q.q1, q2:r.q.q2, q3:r.q.q3, q4:r.q.q4, strengths:r.strengths, improvements:r.improvements, time:r.time, cycleId:r.cycleId
+      }));
+      const csv = toCSV(rows);
+      download(csv,'feedback_export.csv'); toast('CSV exported');
+    });
+
+    // CSV helpers
+    function toCSV(rows){
+      const cols = Object.keys(rows[0]||{});
+      const esc = v => '"'+String(v ?? '').replace(/"/g,'""')+'"';
+      let out = cols.map(esc).join(',') + '\n';
+      rows.forEach(r => out += cols.map(c=>esc(r[c])).join(',') + '\n');
+      return out;
+    }
+    function download(text, filename){
+      const blob = new Blob([text], {type:'text/csv'}); const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // submit feedback
+    $('#submitFeedback').addEventListener('click', ()=>{
+      const target = $('#target').value.trim().toLowerCase();
+      if (!target) return toast('Enter target employee email');
+      const q1=Number($('#r1').value), q2=Number($('#r2').value), q3=Number($('#r3').value), q4=Number($('#r4').value);
+      const strengths = $('#s_text').value.trim(), improvements = $('#i_text').value.trim();
+      const anon = $('#isAnon').checked;
+      const reviewer = session.signed ? {name:session.user.name, email:session.user.email} : {name:'Guest', email:'guest@local'};
+      const entry = { id:'r_'+Math.random().toString(36).slice(2,9), target, reviewer: anon? null: reviewer, anon, q:{q1,q2,q3,q4}, strengths, improvements, time:new Date().toISOString(), cycleId: app.cycles[0]?.id || null };
+      app.responses.unshift(entry); save();
+      // animate progress & charts
+      renderAll();
+      toast('Feedback submitted');
+      // small spark effect via gsap
+      gsap.fromTo('#submitFeedback', {scale:0.98}, {duration:0.25, scale:1.05, yoyo:true, repeat:1});
+      // clear form
+      $('#target').value=''; $('#s_text').value=''; $('#i_text').value=''; $('#isAnon').checked=false;
+    });
+
+    $('#resetForm').addEventListener('click', ()=> {
+      $('#target').value=''; $('#s_text').value=''; $('#i_text').value=''; $('#isAnon').checked=false;
+      toast('Form reset');
+    });
+
+    // HR assigners
+    $('#newCycle').addEventListener('click', ()=> {
+      const name = prompt('Cycle name') || ('Cycle ' + new Date().toLocaleString());
+      const id = 'c_' + Math.random().toString(36).slice(2,8);
+      app.cycles.unshift({id,name,started:new Date().toISOString(), assigned:[]}); save(); renderAll(); toast('Cycle created');
+    });
+    $('#assignBtn').addEventListener('click', ()=> {
+      if (!app.cycles.length) return toast('No cycle');
+      const text = $('#assignField').value.trim();
+      if (!text) return toast('Enter comma-separated emails');
+      const arr = text.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+      arr.forEach(e => { if (!app.users.find(u=>u.email===e)) app.users.push({email:e, name:e.split('@')[0], role:'manager', pass:'pass'})});
+      app.cycles[0].assigned = Array.from(new Set([...(app.cycles[0].assigned||[]), ...arr])); save(); renderAll(); toast('Assigned reviewers');
+    });
+    $('#unassignBtn').addEventListener('click', ()=> {
+      if (!app.cycles.length) return; app.cycles[0].assigned=[]; save(); renderAll(); toast('Cleared assignments');
+    });
+    $('#exportCycle').addEventListener('click', ()=> {
+      const c = app.cycles[0]; if (!c) return toast('No active cycle');
+      const rows = app.responses.filter(r=>r.cycleId===c.id).map(r=>({id:r.id,target:r.target,reviewer:r.reviewer?.email||'',anon:r.anon?'Yes':'No',avg:avgScore(r)}));
+      if (!rows.length) return toast('No responses for cycle');
+      download(toCSV(rows),'cycle_'+c.name.replace(/\s+/g,'_')+'.csv'); toast('Cycle CSV exported');
+    });
+
+    // rendering & charts
+    let participationChart=null, ratingChart=null;
+    function renderHome(){
+      const active = app.cycles[0] || null;
+      $('#activeCycleName').textContent = active ? active.name : 'No active cycle';
+      const assigned = active ? active.assigned.length : 0;
+      const resp = active ? app.responses.filter(r=>r.cycleId===active.id).length : (app.responses.length);
+      $('#homeResp').textContent = resp;
+      const pct = assigned ? Math.round((resp/assigned)*100) : 0;
+      $('#homeProgress').style.width = pct + '%'; $('#homePct').textContent = pct + '%';
+
+      // participation chart data: assigned vs responded
+      const labels = ['Responded','Pending'];
+      const responded = resp; const pending = Math.max(0, assigned - resp);
+      const pdata = [responded, pending];
+      if (!participationChart){
+        const ctx = document.getElementById('participationChart').getContext('2d');
+        participationChart = new Chart(ctx, {
+          type:'doughnut',
+          data: { labels, datasets:[{data:pdata, backgroundColor:['rgba(124,58,237,0.9)','rgba(255,255,255,0.06)'], borderWidth:0}]},
+          options:{plugins:{legend:{display:true,labels:{color:'#dbeafe'}}}, maintainAspectRatio:false}
+        });
+      } else {
+        participationChart.data.datasets[0].data = pdata; participationChart.update();
+      }
+
+      // rating distribution chart: bucket average ratings across responses
+      const buckets = [0,0,0,0]; // avg floor 1..4
+      app.responses.forEach(r => {
+        const a = Math.round(((r.q.q1 + r.q.q2 + r.q.q3 + r.q.q4)/4));
+        if (a>=1 && a<=4) buckets[a-1]++;
+      });
+      if (!ratingChart){
+        const ctx2 = document.getElementById('ratingChart').getContext('2d');
+        ratingChart = new Chart(ctx2, {
+          type:'bar',
+          data: { labels:['1','2','3','4'], datasets:[{label:'Count', data:buckets, backgroundColor:['rgba(255,99,132,0.9)','rgba(255,159,64,0.9)','rgba(124,58,237,0.9)','rgba(16,185,129,0.9)']}]},
+          options:{plugins:{legend:{display:false}}, scales:{y:{ticks:{color:'#dbeafe'}}}, maintainAspectRatio:false}
+        });
+      } else {
+        ratingChart.data.datasets[0].data = buckets; ratingChart.update();
+      }
+    }
+
+    function renderEmployee(){
+      // build employee list
+      const employees = new Map();
+      app.users.filter(u=>u.role==='employee').forEach(u=>employees.set(u.email,u.name));
+      app.responses.forEach(r=> employees.set(r.target, employees.get(r.target) || r.target));
+      if (!employees.size) employees.set('sneha@org','Sneha Soniwal');
+      const sel = $('#empSelect'); sel.innerHTML=''; employees.forEach((name,email)=> {
+        const opt = document.createElement('option'); opt.value = name; opt.textContent = name + ' ('+email+')'; sel.appendChild(opt);
+      });
+      // pick first
+      if (sel.options.length) sel.selectedIndex=0;
+      renderEmployeeView();
+      sel.onchange = renderEmployeeView;
+    }
+    function renderEmployeeView(){
+      const emp = ($('#empSelect').value || '').split(' ')[0] || 'sneha@org';
+      const responses = app.responses.filter(r=> r.target === 'sneha@org' || r.target === emp || r.target === ($('#empSelect').value || 'sneha@org'));
+      // avg
+      const avg = responses.length ? (responses.reduce((s,r)=> s + ((r.q.q1 + r.q.q2 + r.q.q3 + r.q.q4)/4),0) / responses.length) : 0;
+      $('#empAvg').textContent = avg ? avg.toFixed(2) + ' / 4' : '—';
+      $('#empTitle').textContent = ($('#empSelect').value || '—');
+      // AI summarizer (small)
+      const ai = summarize(responses);
+      $('#empAI').textContent = ai.summary || 'No feedback yet';
+      // table
+      const tbody = $('#empTable tbody'); tbody.innerHTML='';
+      responses.forEach(r => {
+        const tr = document.createElement('tr');
+        const reviewer = r.anon ? 'Anonymous' : (r.reviewer?.name || r.reviewer?.email || 'Unknown');
+        tr.innerHTML = `<td>${escapeHtml(reviewer)}</td><td>${((r.q.q1 + r.q.q2 + r.q.q3 + r.q.q4)/4).toFixed(2)}</td><td>${escapeHtml(r.strengths)}</td><td>${escapeHtml(r.improvements)}</td>`;
+        tbody.appendChild(tr);
+      });
+      // participation bar
+      const assigned = app.cycles[0]?.assigned?.length || 0;
+      const pct = assigned ? Math.round((responses.length/assigned)*100) : 0;
+      $('#empProgress').style.width = pct+'%'; $('#empPct').textContent = pct + '%';
+    }
+
+    function renderHR(){
+      const c = app.cycles[0]; $('#hrName').textContent = c ? c.name : 'No cycle';
+      $('#assignedList').textContent = c && c.assigned.length ? c.assigned.join(', ') : 'Assigned: —';
+      // all responses table
+      const tbody = $('#allTable tbody'); tbody.innerHTML='';
+      app.responses.forEach(r=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML = `<td>${escapeHtml(r.target)}</td><td>${escapeHtml(r.reviewer?.email || (r.anon?'Anonymous':'Unknown'))}</td><td>${avgScore(r).toFixed(2)}</td><td>${r.anon ? 'Yes':'No'}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll(){
+      renderHome(); renderEmployee(); renderHR();
+      // AI preview typed text in right panel
+      const a = summarize(app.responses);
+      typeWriter('#aiPreview', a.summary || 'No feedback yet', 8);
+    }
+
+    // summarizer (simple)
+    const STOP = new Set(['the','and','a','to','of','in','is','for','that','this','with','on','be','are','as','it','an','or','by','from','when','their','they']);
+    function tokens(text){
+      if (!text) return [];
+      return text.toLowerCase().replace(/[^\w\s]/g,' ').split(/\s+/).filter(Boolean).filter(w=>!STOP.has(w));
+    }
+    function summarize(responses){
+      if (!responses.length) return { summary: ''};
+      // average rating
+      const avg = responses.reduce((s,r)=> s + ((r.q.q1 + r.q.q2 + r.q.q3 + r.q.q4)/4),0) / responses.length;
+      const words = [], impWords=[];
+      const strengths=[], improvements=[];
+      responses.forEach(r=>{
+        if (r.strengths){ strengths.push(r.strengths); tokens(r.strengths).forEach(w=>words.push(w)) }
+        if (r.improvements){ improvements.push(r.improvements); tokens(r.improvements).forEach(w=>impWords.push(w)) }
+      });
+      // top keys
+      const top = (arr,n=3)=> Object.entries(arr.reduce((m,w)=> (m[w]=(m[w]||0)+1, m),{})).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+      const t1 = top(words,4).join(', '), t2 = top(impWords,4).join(', ');
+      const summary = `Avg rating ${avg.toFixed(2)}/4. Strengths: ${t1 || strengths.slice(0,2).join(' • ')}. Improvements: ${t2 || improvements.slice(0,2).join(' • ')}.`;
+      return { summary, avg };
+    }
+
+    // typewriter
+    let typeTimer=null;
+    function typeWriter(sel, text, speed=16){
+      const node = document.querySelector(sel);
+      if (!node) return;
+      node.textContent='';
+      clearInterval(typeTimer);
+      let i=0;
+      typeTimer = setInterval(()=> {
+        node.textContent = text.slice(0,i+1);
+        i++;
+        if (i >= text.length) { clearInterval(typeTimer); }
+      }, speed);
+    }
+
+    // utilities
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    function avgScore(r){ return ((r.q.q1 + r.q.q2 + r.q.q3 + r.q.q4)/4) }
+
+    // event to regenerate AI preview
+    $('#regenAI').addEventListener('click', ()=> { renderAll(); toast('AI summary regenerated'); });
+
+    $('#copyAI').addEventListener('click', ()=> {
+      const txt = document.querySelector('#aiPreview').textContent;
+      navigator.clipboard?.writeText(txt).then(()=> toast('Copied AI summary'));
+    });
+
+    // render initial
+    renderAll();
+
+    // small bindings for employee view
+    $('#requestFeedback').addEventListener('click', ()=> toast('Simulated request sent'));
+    $('#assignField').addEventListener('keydown', (e)=> { if (e.key==='Enter') { $('#assignBtn').click(); }});
+
+    // helpers: navigation quick show from header
+    $('#openFeedback').addEventListener('click', ()=> show('feedback'));
+    $('#launchCycle').addEventListener('click', ()=> show('home'));
+
+    // initialize some graphical micro-interactions using GSAP
+    gsap.from('.logo', {duration:1, y:-8, opacity:0, ease:'elastic.out(1,0.8)'});
+    gsap.from('.menu .mitem', {duration:0.6, x:-8, opacity:0, stagger:0.06, delay:0.08});
+
+    // final render tick to update charts after fonts load
+    setTimeout(()=> renderHome(), 400);
+
+  </script>
+</body>
+</html>
